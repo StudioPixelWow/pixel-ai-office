@@ -57,7 +57,8 @@ export function Hosting({ rows, clients }: { rows: any[]; clients: { id: string;
   }
   return <>
     <div className="hero"><h1>אתרים <span className="mark">באחסון</span></h1>
-      <p>כל האתרים שיושבים אצלנו ב-uPress: האם הם עולים, של מי הם, טלפון, מתי נוספו ומה הנפח שלהם. ההחלטות כאן (להשאיר, לבדוק, למחוק) הן סימון בלבד. שום אתר לא נמחק מהמסך הזה.</p></div>
+      <p>כל האתרים שיושבים אצלנו ב-uPress: האם הם עולים, של מי הם, טלפון, מתי נוספו ומה הנפח שלהם. ההחלטות כאן (להשאיר, לבדוק, למחוק) הן סימון בלבד. שום אתר לא נמחק מהמסך הזה.</p>
+      <a className="btn sm y" href="/hosting/payments">תשלומי אחסון</a></div>
     <div className="wb-stats">{stats.map(([l, v]) => <div key={l}><b>{v}</b><small>{l}</small></div>)}</div>
     <div className="card">
       <div className="hs-bar">
