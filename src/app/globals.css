@@ -1614,3 +1614,5 @@ div.f{display:grid;gap:12px}
   .hs-note{flex-direction:column;text-align:center}
   .hs-row{grid-template-columns:1fr;text-align:center}.hs-main a{justify-self:center}.hs-meta{justify-items:center}
   .hs-act{flex-direction:column;align-items:stretch}.hs-act>*{width:100%;text-align:center}.hs-act .badge{justify-content:center}}
+.hs-pay{display:flex;gap:6px}
+@media (max-width:760px){.hs-pay{flex-direction:column}.hs-pay .btn{width:100%}}

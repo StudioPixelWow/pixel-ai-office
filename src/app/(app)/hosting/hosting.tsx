@@ -15,11 +15,23 @@ const FILTERS: [string, string, (s: any) => boolean][] = [
   ['problems', 'בעיות', (s) => ['hacked', 'error', 'down', 'empty'].includes(s.status)],
   ['active', 'פעילים', (s) => s.status === 'active'],
   ['staging', 'סביבות פיתוח', (s) => s.kind === 'staging'],
+  ['ask', 'לבירור תשלום', (s) => s.payment_status === 'ask'],
+  ['unpaid', 'לא שילמו', (s) => s.payment_status === 'unpaid'],
+  ['renew', 'תשלום ב-60 יום', (s) => s.payment_status === 'paid' && !!s.renewal_date && daysTo(s.renewal_date) <= 60],
   ['cleanup', 'מועמדים למחיקה', (s) => !!s.cleanup],
   ['delete', 'סומנו למחיקה', (s) => s.decision === 'delete'],
 ];
 const gb = (mb: number) => mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`;
+const daysTo = (d: string) => Math.round((new Date(d).getTime() - Date.now()) / 86400000);
 const fmtDate = (d?: string) => d ? d.split('-').reverse().join('/') : '';
+
+function Pay({ s }: { s: any }) {
+  if (s.payment_status === 'ask') return <span className="badge warn">שילם על השנה הנוכחית?</span>;
+  if (s.payment_status === 'unpaid') return <span className="badge bad">לא שילם · היה לשלם ב-{fmtDate(s.renewal_date)}</span>;
+  if (s.payment_status === 'paid' && s.renewal_date) { const d = daysTo(s.renewal_date);
+    return <span className={`badge ${d < 0 ? 'bad' : d <= 60 ? 'yellow' : 'ok'}`}>תשלום אחסון הבא {fmtDate(s.renewal_date)}</span>; }
+  return null;
+}
 
 // Every site on our hosting (uPress): status, owner, phone, disk, and a cleanup decision per site.
 // Nothing here deletes a site: a "delete" decision only marks it for the list that Tal acts on.
@@ -66,8 +78,12 @@ export function Hosting({ rows, clients }: { rows: any[]; clients: { id: string;
             <small>{KIND[s.kind] ?? s.kind}</small>
             {s.phone ? <a href={`tel:${s.phone.replace(/[^\d+*]/g, '')}`} dir="ltr">{s.phone}</a> : <small>אין טלפון</small>}
             <small>נוסף {fmtDate(s.added_at)}{s.disk_mb != null && ` · ${gb(s.disk_mb)}`}</small>
+            <Pay s={s} />
           </div>
           <div className="hs-act">
+            {['ask', 'paid', 'unpaid'].includes(s.payment_status) && <div className="hs-pay" role="group" aria-label={`תשלום אחסון ${s.domain}`}>
+              <button className={`btn sm ${s.payment_status === 'paid' ? 'y' : 'ghost'}`} disabled={busy === s.id} onClick={() => save(s.id, { payment: 'paid' })}>שילם</button>
+              <button className={`btn sm ${s.payment_status === 'unpaid' ? 'y' : 'ghost'}`} disabled={busy === s.id} onClick={() => save(s.id, { payment: 'unpaid' })}>לא שילם</button></div>}
             {s.cleanup && !s.decision && <span className={`badge ${s.cleanup === 'safe' ? 'yellow' : 'muted'}`}>{s.cleanup === 'safe' ? 'מומלץ למחיקה' : 'לבדוק לפני מחיקה'}</span>}
             <select aria-label={`החלטה עבור ${s.domain}`} value={s.decision ?? ''} disabled={busy === s.id} onChange={(e) => save(s.id, { decision: e.target.value })}>
               <option value="">החלטה…</option>{Object.entries(DEC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
