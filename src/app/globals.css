@@ -1633,3 +1633,9 @@ div.f{display:grid;gap:12px}
   .hp-group header{flex-direction:column;align-items:stretch;text-align:center}.hp-all{justify-content:center;margin:0}
   .hp-row{grid-template-columns:1fr;text-align:center;justify-items:center}.hp-main a{justify-self:center}
   .hp-btns{flex-direction:column;width:100%}.hp-btns .btn{width:100%}}
+/* Tenders radar */
+.tn-groups{margin-bottom:10px}
+.hs-row.tn-urgent{border-inline-start:4px solid #C0392B}
+.tn-left{color:#9B1C1C!important;font-weight:700}
+.tn-dl{display:grid;gap:6px;margin:10px 0}.tn-dl>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}.tn-dl dt{color:var(--muted);font-weight:700}.tn-dl dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:760px){.tn-dl>div{grid-template-columns:1fr;text-align:center;gap:2px}.tn-groups{justify-content:flex-start}}
