@@ -16,6 +16,8 @@ const hoursTo = (d?: string) => d ? (new Date(d).getTime() - Date.now()) / HOUR 
 const nextAt = (t: any) => { const a = hoursTo(t.next_mandatory_at), b = hoursTo(t.deadline); return a > 0 && a < b ? { at: t.next_mandatory_at, h: a, step: true } : { at: t.deadline, h: b, step: false }; };
 const left = (h: number) => h === Infinity ? '' : h < 0 ? 'עבר' : h < 24 ? `עוד ${Math.max(1, Math.round(h))} שעות` : `עוד ${Math.round(h / 24)} ימים`;
 const ils = (n?: number | null) => n == null ? '' : `₪${Number(n).toLocaleString('he-IL')}`;
+// Money always reads with ₪ on the left of the number, also inside right-to-left text.
+const Money = ({ v }: { v?: string | null }) => v ? <bdi dir="ltr">{v}</bdi> : null;
 
 const FILTERS: [string, string, (t: any) => boolean][] = [
   ['open', 'פעילים', (t) => t.status === 'active' && t.kind !== 'pool'],
@@ -68,8 +70,8 @@ export function Tenders({ rows, sources, lastScan }: { rows: any[]; sources: { t
             {t.recommendation && <small className="hs-why">{t.recommendation}</small>}
           </div>
           <div className="hs-meta">
-            <span className={`badge ${ct}`}>{cl}{t.cost_amount != null ? ` · ${ils(t.cost_amount)}` : ''}</span>
-            {t.guarantee && <small>ערבות {t.guarantee}</small>}
+            <span className={`badge ${ct}`}>{cl}{t.cost_amount != null && <> · <Money v={ils(t.cost_amount)} /></>}</span>
+            {t.guarantee && <small>ערבות <Money v={t.guarantee} /></small>}
             {n.at ? <small className={urgent ? 'tn-left' : ''}>{n.step ? 'שלב חובה' : 'הגשה'} {fmt(n.at)} · {left(n.h)}</small> : <small>{t.deadline_note || 'מועד לא פורסם'}</small>}
             {t.mandatory_steps && !n.step && <small>{t.mandatory_steps}</small>}
           </div>
@@ -89,7 +91,7 @@ export function Tenders({ rows, sources, lastScan }: { rows: any[]; sources: { t
           {([
             ['מועד הגשה', open.deadline ? `${fmt(open.deadline)}${open.deadline_note ? ` (${open.deadline_note})` : ''}` : open.deadline_note],
             ['שלבי חובה', open.mandatory_steps], ['שאלות הבהרה עד', open.questions_until], ['דרך הגשה', open.submission_method],
-            ['עלות השתתפות', [COST[open.cost_label]?.[0], ils(open.cost_amount), open.cost_note].filter(Boolean).join(' · ')], ['ערבות', open.guarantee],
+            ['עלות השתתפות', [COST[open.cost_label]?.[0], open.cost_amount != null ? `\u2066${ils(open.cost_amount)}\u2069` : '', open.cost_note].filter(Boolean).join(' · ')], ['ערבות', open.guarantee ? `\u2066${open.guarantee}\u2069` : ''],
             ['תקציב', open.budget], ['תנאי סף', open.threshold], ['צעד הבא', open.next_step], ['התגלה דרך', open.discovered_via],
             ['נצפה לראשונה', open.first_seen?.split('-').reverse().join('/')], ['אומת לאחרונה', fmt(open.last_verified)],
           ] as [string, string | undefined][]).filter(([, v]) => !!v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
